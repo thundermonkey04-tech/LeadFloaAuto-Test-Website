@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LeadFloAuto — AI Consulting</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            offwhite: '#F7F7F3',
+            navy: {
+              50:  '#EEF2FA',
+              100: '#D5E0F4',
+              200: '#ADC2E9',
+              300: '#7A9DD8',
+              400: '#4A78C8',
+              500: '#2B4FA8',  // logo primary
+              600: '#243F88',
+              700: '#1C3068',
+              800: '#14224A',
+              900: '#0E1830',
+            },
+          },
+          fontFamily: {
+            display: ['Barlow Condensed', 'sans-serif'],
+            body:    ['DM Sans', 'sans-serif'],
+          },
+          letterSpacing: {
+            tightest: '-0.04em',
+            tighter:  '-0.03em',
+            tight:    '-0.02em',
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #F7F7F3;
+      color: #14224A;
+      overflow-x: hidden;
+    }
+
+    /* ── Subtle grain texture ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #F7F7F3; }
+    ::-webkit-scrollbar-thumb { background: #2B4FA8; border-radius: 2px; }
+
+    /* ── Section fade-in animation ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ── Nav glass ── */
+    .nav-glass {
+      background: rgba(247, 247, 243, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(43, 79, 168, 0.12);
+      position: relative;
+      z-index: 50;
+    }
+
+    /* ── Hero bg ── */
+    .hero-bg {
+      background:
+        radial-gradient(ellipse 80% 60% at 60% -10%, rgba(43, 79, 168, 0.07) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 50% at 10% 80%, rgba(43, 79, 168, 0.05) 0%, transparent 55%),
+        rgba(247, 247, 243, 0.72);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Section z-stacking ── */
+    #services, #how-it-works, #audit, #contact, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Primary CTA button ── */
+    .btn-primary {
+      background: linear-gradient(135deg, #2B4FA8 0%, #3A63C4 100%);
+      border: 1px solid rgba(43, 79, 168, 0.4);
+      color: #fff;
+      box-shadow:
+        0 4px 24px rgba(43, 79, 168, 0.28),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 0 0 3px rgba(43, 79, 168, 0.18),
+        0 8px 32px rgba(43, 79, 168, 0.4),
+        inset 0 1px 0 rgba(255,255,255,0.18);
+      background: linear-gradient(135deg, #3A63C4 0%, #2B4FA8 100%);
+    }
+    .btn-primary:active {
+      transform: translateY(0px);
+      box-shadow: 0 2px 12px rgba(43, 79, 168, 0.25), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .btn-primary:focus-visible {
+      outline: 2px solid #2B4FA8;
+      outline-offset: 3px;
+    }
+
+    /* ── Ghost button ── */
+    .btn-ghost {
+      border: 1.5px solid rgba(43, 79, 168, 0.35);
+      background: rgba(43, 79, 168, 0.06);
+      color: #2B4FA8;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.2s ease,
+                  border-color 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+    .btn-ghost:hover {
+      background: rgba(43, 79, 168, 0.12);
+      border-color: rgba(43, 79, 168, 0.6);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(43, 79, 168, 0.14);
+    }
+    .btn-ghost:active { transform: translateY(0); }
+    .btn-ghost:focus-visible { outline: 2px solid #2B4FA8; outline-offset: 3px; }
+
+    /* ── Service cards ── */
+    .service-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(43, 79, 168, 0.1);
+      box-shadow:
+        0 2px 16px rgba(43, 79, 168, 0.07),
+        0 1px 4px rgba(0,0,0,0.04),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.3s ease,
+                  box-shadow 0.3s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(43, 79, 168, 0.25);
+      box-shadow:
+        0 12px 40px rgba(43, 79, 168, 0.14),
+        0 4px 12px rgba(0,0,0,0.06),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+
+    /* ── Step cards ── */
+    .step-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(43, 79, 168, 0.1);
+      box-shadow: 0 2px 16px rgba(43, 79, 168, 0.07), 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    /* ── Accent glow divider ── */
+    .glow-line {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(43, 79, 168, 0.2) 40%, rgba(43, 79, 168, 0.2) 60%, transparent);
+    }
+
+    /* ── Form inputs ── */
+    .form-input {
+      background: #F7F7F3;
+      border: 1.5px solid rgba(43, 79, 168, 0.18);
+      color: #14224A;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .form-input::placeholder { color: rgba(20, 34, 74, 0.3); }
+    .form-input:hover { border-color: rgba(43, 79, 168, 0.35); }
+    .form-input:focus {
+      outline: none;
+      border-color: #2B4FA8;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(43, 79, 168, 0.1), 0 2px 8px rgba(43, 79, 168, 0.08);
+    }
+
+    /* ── Full-page animated grid (canvas-driven) ── */
+    #hero-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Floating orb ── */
+    .orb {
+      border-radius: 50%;
+      filter: blur(80px);
+      animation: orb-float 8s ease-in-out infinite;
+    }
+    .orb-2 { animation-delay: -4s; animation-duration: 11s; }
+    @keyframes orb-float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%       { transform: translateY(-24px) scale(1.05); }
+    }
+
+    /* ── Pulse ring on step numbers ── */
+    .pulse-ring {
+      position: relative;
+    }
+    .pulse-ring::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 1px solid rgba(43, 79, 168, 0.3);
+      animation: pulse-out 3s ease-out infinite;
+    }
+    @keyframes pulse-out {
+      0%   { transform: scale(1); opacity: 0.6; }
+      70%  { transform: scale(1.5); opacity: 0; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    /* ── Arrow connector ── */
+    .step-arrow {
+      color: rgba(43, 79, 168, 0.4);
+    }
+
+    /* ── Audit section bg ── */
+    .audit-bg {
+      background:
+        radial-gradient(ellipse 70% 80% at 50% 50%, rgba(43, 79, 168, 0.06) 0%, transparent 70%),
+        rgba(238, 242, 250, 0.82);
+    }
+
+    /* ── Typing cursor blink ── */
+    .cursor-blink {
+      display: inline-block;
+      width: 3px;
+      height: 1em;
+      background: #2B4FA8;
+      margin-left: 4px;
+      vertical-align: text-bottom;
+      animation: blink 1.1s step-end infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    /* ── Stat counter ── */
+    .stat-num {
+      background: linear-gradient(135deg, #2B4FA8, #4A78C8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Icon wrapper ── */
+    .icon-wrap {
+      background: linear-gradient(135deg, rgba(43,79,168,0.12) 0%, rgba(43,79,168,0.06) 100%);
+      border: 1px solid rgba(43, 79, 168, 0.18);
+      box-shadow: 0 2px 8px rgba(43, 79, 168, 0.1);
+    }
+
+    /* ── Success message ── */
+    .success-msg {
+      background: linear-gradient(135deg, rgba(43,79,168,0.08), rgba(43,79,168,0.04));
+      border: 1px solid rgba(43, 79, 168, 0.2);
+    }
+
+    /* ── Terminal window (light) ── */
+    .terminal-window {
+      background: #FFFFFF;
+      border: 1px solid rgba(43, 79, 168, 0.15);
+      box-shadow:
+        0 32px 80px rgba(43, 79, 168, 0.12),
+        0 8px 24px rgba(0,0,0,0.06),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+  </style>
+</head>
+
+<body class="antialiased">
+
+  <!-- Full-page grid canvas (fixed, sits behind all content) -->
+  <canvas id="hero-canvas"></canvas>
+
+  <!-- ══════════════════════════════════
+       NAV
+  ══════════════════════════════════ -->
+  <nav class="nav-glass fixed top-0 left-0 right-0 z-50 px-6 py-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <a href="#" class="flex items-center gap-3 group">
+        <div role="img" aria-label="LeadFloAuto"
+             style="width: 38px; height: 38px; flex-shrink: 0;
+                    background-image: url('brand_assets/EA0BE455-8A53-4286-83C0-5F0EC3AE29BB.PNG');
+                    background-size: 85px 85px;
+                    background-position: -23px -7px;
+                    background-repeat: no-repeat;"></div>
+      </a>
+      <div class="hidden md:flex items-center gap-8 text-sm font-body font-medium" style="color: rgba(20, 34, 74, 0.6); letter-spacing: 0.01em;">
+        <a href="#services" class="hover:text-navy-500 transition-colors duration-200">Services</a>
+        <a href="#how-it-works" class="hover:text-navy-500 transition-colors duration-200">How It Works</a>
+        <a href="#audit" class="hover:text-navy-500 transition-colors duration-200">Free Audit</a>
+      </div>
+      <a href="https://calendly.com/leadfloauto/30min" target="_blank" rel="noopener"
+         class="btn-primary hidden md:inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-display font-semibold">
+        Book a Call
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════
+       HERO
+  ══════════════════════════════════ -->
+  <section id="hero" class="hero-bg relative min-h-screen flex items-center pt-24 pb-20 overflow-hidden">
+
+    <!-- Floating orbs -->
+    <div class="orb absolute top-1/4 right-1/4 w-96 h-96 pointer-events-none" style="background: radial-gradient(circle, rgba(43,79,168,0.1) 0%, transparent 70%);"></div>
+    <div class="orb orb-2 absolute bottom-1/4 left-1/6 w-64 h-64 pointer-events-none" style="background: radial-gradient(circle, rgba(43,79,168,0.07) 0%, transparent 70%);"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+
+      <!-- Left: copy -->
+      <div>
+        <!-- Eyebrow -->
+        <div class="reveal inline-flex items-center gap-2.5 mb-8 px-4 py-2 rounded-full text-xs font-display font-semibold tracking-widest uppercase"
+             style="background: rgba(43,79,168,0.08); border: 1px solid rgba(43,79,168,0.2); color: #2B4FA8; letter-spacing: 0.12em;">
+          <span class="w-1.5 h-1.5 rounded-full inline-block" style="background:#2B4FA8; animation: blink 2s ease-in-out infinite;"></span>
+          AI Consulting Agency
+        </div>
+
+        <h1 class="reveal reveal-delay-1 font-display font-bold leading-none mb-6"
+            style="font-size: clamp(2.8rem, 5.5vw, 4.8rem); letter-spacing: -0.02em; color: #14224A;">
+          Automate the Work.<br/>
+          <span style="background: linear-gradient(135deg, #2B4FA8 0%, #4A78C8 50%, #2B4FA8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; background-size: 200% 100%; animation: shimmer 4s ease-in-out infinite;">
+            Amplify the Results.
+          </span>
+        </h1>
+
+        <style>
+          @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50%       { background-position: 100% 50%; }
+          }
+        </style>
+
+        <p class="reveal reveal-delay-2 font-body text-lg mb-10 max-w-lg"
+           style="color: rgba(20, 34, 74, 0.6); line-height: 1.75; font-weight: 300;">
+          We help growth-stage businesses eliminate operational drag with custom AI workflows — so your team focuses on what actually moves the needle.
+        </p>
+
+        <!-- Stats row -->
+        <div class="reveal reveal-delay-2 flex items-center gap-8 mb-10">
+          <div>
+            <div class="stat-num font-display font-extrabold text-5xl" style="letter-spacing: -0.03em; line-height: 1;">80%</div>
+            <div class="text-xs font-body mt-0.5" style="color: rgba(20,34,74,0.4); letter-spacing: 0.04em;">LESS MANUAL WORK</div>
+          </div>
+          <div class="w-px h-10" style="background: rgba(43,79,168,0.2);"></div>
+          <div>
+            <div class="stat-num font-display font-extrabold text-5xl" style="letter-spacing: -0.03em; line-height: 1;">3×</div>
+            <div class="text-xs font-body mt-0.5" style="color: rgba(20,34,74,0.4); letter-spacing: 0.04em;">FASTER EXECUTION</div>
+          </div>
+          <div class="w-px h-10" style="background: rgba(43,79,168,0.2);"></div>
+          <div>
+            <div class="stat-num font-display font-extrabold text-5xl" style="letter-spacing: -0.03em; line-height: 1;">14d</div>
+            <div class="text-xs font-body mt-0.5" style="color: rgba(20,34,74,0.4); letter-spacing: 0.04em;">TO FIRST RESULT</div>
+          </div>
+        </div>
+
+        <!-- CTAs -->
+        <div class="reveal reveal-delay-3 flex flex-wrap items-center gap-4">
+          <a href="https://calendly.com/leadfloauto/30min" target="_blank" rel="noopener"
+             class="btn-primary inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-display font-bold text-base"
+             style="letter-spacing: -0.01em;">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 7h14M6 2v2M12 2v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Book a Free Audit
+          </a>
+          <a href="#how-it-works"
+             class="btn-ghost inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-display font-semibold text-base"
+             style="letter-spacing: -0.01em;">
+            See How It Works
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M4 9l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: animated terminal -->
+      <div class="reveal reveal-delay-2 hidden lg:block">
+        <div class="relative" style="perspective: 1000px;">
+          <!-- Terminal window -->
+          <div class="terminal-window rounded-2xl p-6"
+               style="transform: rotateY(-4deg) rotateX(2deg); animation: card-breathe 6s ease-in-out infinite;">
+            <!-- Window chrome -->
+            <div class="flex items-center gap-2 -mx-6 -mt-6 mb-5 px-4 py-3 rounded-t-2xl" style="background: linear-gradient(135deg, #2B4FA8 0%, #3A63C4 100%);">
+              <div class="w-3 h-3 rounded-full" style="background: rgba(255,255,255,0.3);"></div>
+              <div class="w-3 h-3 rounded-full" style="background: rgba(255,255,255,0.3);"></div>
+              <div class="w-3 h-3 rounded-full" style="background: rgba(255,255,255,0.3);"></div>
+              <span class="ml-3 text-xs font-body font-medium" style="color: rgba(247,247,243,0.85); letter-spacing: 0.06em;">leadfloauto — workflow.ai</span>
+            </div>
+
+            <!-- Terminal lines -->
+            <div class="space-y-3 font-mono text-sm">
+              <div style="color: rgba(20,34,74,0.45); animation: fadein-line 0.3s ease forwards; opacity: 0;">
+                <span style="color: #2B4FA8;">▶</span> Scanning business processes...
+              </div>
+              <div style="color: rgba(20,34,74,0.45); animation: fadein-line 0.3s ease 0.5s forwards; opacity: 0;">
+                <span style="color: #2B4FA8;">▶</span> Identified 12 automation opportunities
+              </div>
+              <div style="color: rgba(20,34,74,0.45); animation: fadein-line 0.3s ease 1s forwards; opacity: 0;">
+                <span style="color: #3A63C4;">✓</span> <span style="color: #2B4FA8;">Lead routing</span> — automated
+              </div>
+              <div style="color: rgba(20,34,74,0.45); animation: fadein-line 0.3s ease 1.5s forwards; opacity: 0;">
+                <span style="color: #3A63C4;">✓</span> <span style="color: #2B4FA8;">Invoice processing</span> — automated
+              </div>
+              <div style="color: rgba(20,34,74,0.45); animation: fadein-line 0.3s ease 2s forwards; opacity: 0;">
+                <span style="color: #3A63C4;">✓</span> <span style="color: #2B4FA8;">Customer onboarding</span> — automated
+              </div>
+              <div style="color: rgba(20,34,74,0.2); animation: fadein-line 0.3s ease 2.5s forwards; opacity: 0;">
+                ────────────────────────────────
+              </div>
+              <div style="animation: fadein-line 0.3s ease 3s forwards; opacity: 0;">
+                <span style="color: #2B4FA8; font-weight: 600;">→</span>
+                <span style="color: #14224A; font-weight: 500;"> Estimated savings: </span>
+                <span style="color: #2B4FA8; font-weight: 700;">$14,200/mo</span>
+              </div>
+              <div class="flex items-center" style="animation: fadein-line 0.3s ease 3.5s forwards; opacity: 0;">
+                <span style="color: #2B4FA8; font-weight: 600; margin-right: 6px;">$</span>
+                <span style="color: rgba(20,34,74,0.4);">Deploy to production</span>
+                <span class="cursor-blink"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating badge -->
+          <div style="
+            position: absolute; bottom: -16px; right: -16px;
+            background: linear-gradient(135deg, #2B4FA8, #3A63C4);
+            border: 1px solid rgba(43,79,168,0.35);
+            border-radius: 12px;
+            padding: 12px 16px;
+            box-shadow: 0 8px 32px rgba(43,79,168,0.3);
+            animation: badge-float 4s ease-in-out infinite;
+          ">
+            <div class="font-display font-extrabold text-white text-3xl" style="letter-spacing: -0.03em; line-height: 1;">+340%</div>
+            <div class="text-xs font-body" style="color: rgba(255,255,255,0.7); letter-spacing: 0.03em;">avg. efficiency gain</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2"
+         style="color: rgba(20,34,74,0.3); animation: bounce-slow 2.5s ease-in-out infinite;">
+      <span class="text-xs font-body" style="letter-spacing: 0.08em;">SCROLL</span>
+      <svg width="16" height="20" viewBox="0 0 16 20" fill="none"><rect x="5.5" y="1.5" width="5" height="9" rx="2.5" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="5" r="1.5" fill="currentColor" style="animation: scroll-dot 2.5s ease-in-out infinite;"/></svg>
+    </div>
+
+    <style>
+      @keyframes fadein-line { to { opacity: 1; } }
+      @keyframes card-breathe {
+        0%, 100% { transform: rotateY(-4deg) rotateX(2deg) translateY(0); }
+        50%       { transform: rotateY(-4deg) rotateX(2deg) translateY(-8px); }
+      }
+      @keyframes badge-float {
+        0%, 100% { transform: translateY(0) rotate(-2deg); }
+        50%       { transform: translateY(-6px) rotate(-2deg); }
+      }
+      @keyframes bounce-slow {
+        0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.35; }
+        50%       { transform: translateX(-50%) translateY(6px); opacity: 0.6; }
+      }
+      @keyframes scroll-dot {
+        0%, 100% { transform: translateY(0); opacity: 1; }
+        80%       { transform: translateY(6px); opacity: 0; }
+      }
+    </style>
+  </section>
+
+  <!-- Divider -->
+  <div class="glow-line"></div>
+
+  <!-- ══════════════════════════════════
+       WHAT WE DO
+  ══════════════════════════════════ -->
+  <section id="services" class="py-28 px-6" style="background: rgba(247,247,243,0.82);">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="reveal text-center mb-16">
+        <div class="inline-block mb-5 px-4 py-1.5 rounded-full text-xs font-display font-semibold uppercase"
+             style="background: rgba(43,79,168,0.08); border: 1px solid rgba(43,79,168,0.18); color: #2B4FA8; letter-spacing: 0.12em;">
+          Our Services
+        </div>
+        <h2 class="font-display font-bold mb-5"
+            style="font-size: clamp(2.4rem, 4.5vw, 3.8rem); letter-spacing: -0.02em; line-height: 1; color: #14224A;">
+          What We Do
+        </h2>
+        <p class="max-w-xl mx-auto font-body text-lg"
+           style="color: rgba(20,34,74,0.55); line-height: 1.7; font-weight: 300;">
+          End-to-end AI implementation — from spotting the inefficiencies to deploying solutions that stick.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+
+        <!-- Card 1 -->
+        <div class="service-card reveal reveal-delay-1 rounded-2xl p-7 flex flex-col gap-5">
+          <div class="icon-wrap w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <path d="M11 2L4 6v5c0 4.5 3 8.5 7 9.5 4-1 7-5 7-9.5V6L11 2z" stroke="#2B4FA8" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M8 11l2 2 4-4" stroke="#2B4FA8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-lg mb-2" style="letter-spacing: -0.02em; color: #14224A;">AI Workflow Automation</h3>
+            <p class="font-body text-sm leading-relaxed" style="color: rgba(20,34,74,0.55); line-height: 1.65; font-weight: 300;">
+              Replace repetitive manual tasks with intelligent automations that run 24/7 without error.
+            </p>
+          </div>
+          <div class="mt-auto pt-4" style="border-top: 1px solid rgba(43,79,168,0.1);">
+            <span class="text-xs font-display font-semibold uppercase" style="color: rgba(43,79,168,0.7); letter-spacing: 0.08em;">Automation</span>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="service-card reveal reveal-delay-2 rounded-2xl p-7 flex flex-col gap-5">
+          <div class="icon-wrap w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <rect x="2" y="2" width="8" height="8" rx="2" stroke="#2B4FA8" stroke-width="1.5"/>
+              <rect x="12" y="2" width="8" height="8" rx="2" stroke="#2B4FA8" stroke-width="1.5"/>
+              <rect x="2" y="12" width="8" height="8" rx="2" stroke="#2B4FA8" stroke-width="1.5"/>
+              <rect x="12" y="12" width="8" height="8" rx="2" stroke="#2B4FA8" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-lg mb-2" style="letter-spacing: -0.02em; color: #14224A;">Business Systems Audit</h3>
+            <p class="font-body text-sm leading-relaxed" style="color: rgba(20,34,74,0.55); line-height: 1.65; font-weight: 300;">
+              A deep-dive analysis of your current stack to find the highest-value automation opportunities.
+            </p>
+          </div>
+          <div class="mt-auto pt-4" style="border-top: 1px solid rgba(43,79,168,0.1);">
+            <span class="text-xs font-display font-semibold uppercase" style="color: rgba(43,79,168,0.7); letter-spacing: 0.08em;">Strategy</span>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="service-card reveal reveal-delay-3 rounded-2xl p-7 flex flex-col gap-5">
+          <div class="icon-wrap w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <path d="M3 11h16M3 6h16M3 16h10" stroke="#2B4FA8" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="19" cy="16" r="2.5" stroke="#2B4FA8" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-lg mb-2" style="letter-spacing: -0.02em; color: #14224A;">Process Efficiency</h3>
+            <p class="font-body text-sm leading-relaxed" style="color: rgba(20,34,74,0.55); line-height: 1.65; font-weight: 300;">
+              Redesign broken workflows from the ground up — leaner processes, faster output, zero bottlenecks.
+            </p>
+          </div>
+          <div class="mt-auto pt-4" style="border-top: 1px solid rgba(43,79,168,0.1);">
+            <span class="text-xs font-display font-semibold uppercase" style="color: rgba(43,79,168,0.7); letter-spacing: 0.08em;">Optimization</span>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="service-card reveal reveal-delay-4 rounded-2xl p-7 flex flex-col gap-5">
+          <div class="icon-wrap w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <circle cx="11" cy="11" r="3" stroke="#2B4FA8" stroke-width="1.5"/>
+              <path d="M11 2v3M11 17v3M2 11h3M17 11h3M4.9 4.9l2.1 2.1M15 15l2.1 2.1M4.9 17.1l2.1-2.1M15 7l2.1-2.1" stroke="#2B4FA8" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-lg mb-2" style="letter-spacing: -0.02em; color: #14224A;">Custom AI Integration</h3>
+            <p class="font-body text-sm leading-relaxed" style="color: rgba(20,34,74,0.55); line-height: 1.65; font-weight: 300;">
+              Bespoke AI solutions built directly into your existing tools — CRM, inbox, data pipelines, and beyond.
+            </p>
+          </div>
+          <div class="mt-auto pt-4" style="border-top: 1px solid rgba(43,79,168,0.1);">
+            <span class="text-xs font-display font-semibold uppercase" style="color: rgba(43,79,168,0.7); letter-spacing: 0.08em;">Integration</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="glow-line"></div>
+
+  <!-- ══════════════════════════════════
+       HOW IT WORKS
+  ══════════════════════════════════ -->
+  <section id="how-it-works" class="py-28 px-6" style="background: rgba(238,242,250,0.82);">
+    <div class="max-w-5xl mx-auto">
+
+      <div class="reveal text-center mb-20">
+        <div class="inline-block mb-5 px-4 py-1.5 rounded-full text-xs font-display font-semibold uppercase"
+             style="background: rgba(43,79,168,0.1); border: 1px solid rgba(43,79,168,0.2); color: #2B4FA8; letter-spacing: 0.12em;">
+          The Process
+        </div>
+        <h2 class="font-display font-bold mb-5"
+            style="font-size: clamp(2.4rem, 4.5vw, 3.8rem); letter-spacing: -0.02em; line-height: 1; color: #14224A;">
+          How It Works
+        </h2>
+        <p class="max-w-md mx-auto font-body text-lg"
+           style="color: rgba(20,34,74,0.55); line-height: 1.7; font-weight: 300;">
+          From first call to running automation in three focused steps.
+        </p>
+      </div>
+
+      <!-- Steps -->
+      <div class="flex flex-col md:flex-row items-center md:items-stretch gap-6 md:gap-4">
+
+        <!-- Step 1 -->
+        <div class="step-card reveal reveal-delay-1 flex-1 rounded-2xl p-8 text-center relative">
+          <div class="pulse-ring w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-6"
+               style="background: linear-gradient(135deg, #2B4FA8, #3A63C4); box-shadow: 0 4px 20px rgba(43,79,168,0.3);">
+            <span class="font-display font-extrabold text-white text-xl">1</span>
+          </div>
+          <div class="inline-block mb-3 px-3 py-1 rounded-full text-xs font-display font-semibold uppercase"
+               style="background: rgba(43,79,168,0.08); border: 1px solid rgba(43,79,168,0.18); color: #2B4FA8; letter-spacing: 0.1em;">
+            Audit
+          </div>
+          <h3 class="font-display font-bold text-xl mb-3" style="letter-spacing: -0.025em; color: #14224A;">Understand Your Business</h3>
+          <p class="font-body text-sm" style="color: rgba(20,34,74,0.55); line-height: 1.7; font-weight: 300;">
+            We map your current workflows, identify bottlenecks, and quantify the cost of manual operations — giving you a clear picture of what AI can fix.
+          </p>
+        </div>
+
+        <!-- Arrow -->
+        <div class="step-arrow hidden md:flex items-center self-center flex-shrink-0">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M6 16h20M20 10l6 6-6 6" stroke="rgba(43,79,168,0.4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="step-card reveal reveal-delay-2 flex-1 rounded-2xl p-8 text-center relative">
+          <div class="pulse-ring w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-6"
+               style="background: linear-gradient(135deg, #2B4FA8, #3A63C4); box-shadow: 0 4px 20px rgba(43,79,168,0.3); animation-delay: 1s;">
+            <span class="font-display font-extrabold text-white text-xl">2</span>
+          </div>
+          <div class="inline-block mb-3 px-3 py-1 rounded-full text-xs font-display font-semibold uppercase"
+               style="background: rgba(43,79,168,0.08); border: 1px solid rgba(43,79,168,0.18); color: #2B4FA8; letter-spacing: 0.1em;">
+            Build
+          </div>
+          <h3 class="font-display font-bold text-xl mb-3" style="letter-spacing: -0.025em; color: #14224A;">Design & Build the Solution</h3>
+          <p class="font-body text-sm" style="color: rgba(20,34,74,0.55); line-height: 1.7; font-weight: 300;">
+            We architect and build AI workflows tailored to your exact systems — with complete transparency at every stage.
+          </p>
+        </div>
+
+        <!-- Arrow -->
+        <div class="step-arrow hidden md:flex items-center self-center flex-shrink-0">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <path d="M6 16h20M20 10l6 6-6 6" stroke="rgba(43,79,168,0.4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="step-card reveal reveal-delay-3 flex-1 rounded-2xl p-8 text-center relative">
+          <div class="pulse-ring w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-6"
+               style="background: linear-gradient(135deg, #2B4FA8, #3A63C4); box-shadow: 0 4px 20px rgba(43,79,168,0.3); animation-delay: 2s;">
+            <span class="font-display font-extrabold text-white text-xl">3</span>
+          </div>
+          <div class="inline-block mb-3 px-3 py-1 rounded-full text-xs font-display font-semibold uppercase"
+               style="background: rgba(43,79,168,0.08); border: 1px solid rgba(43,79,168,0.18); color: #2B4FA8; letter-spacing: 0.1em;">
+            Deploy
+          </div>
+          <h3 class="font-display font-bold text-xl mb-3" style="letter-spacing: -0.025em; color: #14224A;">Deploy & See Results</h3>
+          <p class="font-body text-sm" style="color: rgba(20,34,74,0.55); line-height: 1.7; font-weight: 300;">
+            Your automation goes live — monitored, measured, and improved. We track ROI so you know exactly what you're gaining.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="glow-line"></div>
+
+  <!-- ══════════════════════════════════
+       FREE AUDIT CTA
+  ══════════════════════════════════ -->
+  <section id="audit" class="audit-bg py-28 px-6 relative overflow-hidden">
+
+    <!-- Decorative ring -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+      <div style="width: 600px; height: 600px; border-radius: 50%; border: 1px solid rgba(43,79,168,0.08); position: absolute;"></div>
+      <div style="width: 820px; height: 820px; border-radius: 50%; border: 1px solid rgba(43,79,168,0.05); position: absolute;"></div>
+    </div>
+
+    <div class="relative z-10 max-w-3xl mx-auto text-center">
+
+      <div class="reveal inline-block mb-6 px-4 py-1.5 rounded-full text-xs font-display font-semibold uppercase"
+           style="background: rgba(43,79,168,0.1); border: 1px solid rgba(43,79,168,0.25); color: #2B4FA8; letter-spacing: 0.12em;">
+        Limited Availability
+      </div>
+
+      <h2 class="reveal reveal-delay-1 font-display font-bold mb-5"
+          style="font-size: clamp(1.9rem, 3.8vw, 2.9rem); letter-spacing: -0.015em; color: #14224A; line-height: 1.1;">
+        Get Your Free<br/>
+        <span style="background: linear-gradient(135deg, #2B4FA8, #4A78C8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+          AI Readiness Audit
+        </span>
+      </h2>
+
+      <p class="reveal reveal-delay-2 font-body text-xl mb-10 max-w-xl mx-auto"
+         style="color: rgba(20,34,74,0.6); line-height: 1.7; font-weight: 300;">
+        In 30 minutes, we'll pinpoint the exact workflows that are costing your team the most time — and show you what's possible with AI.
+      </p>
+
+      <div class="reveal reveal-delay-2 flex flex-wrap justify-center gap-4 mb-10 text-sm font-body"
+           style="color: rgba(20,34,74,0.5);">
+        <span class="flex items-center gap-2">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7l3 3 6-6" stroke="#2B4FA8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          No commitment required
+        </span>
+        <span class="flex items-center gap-2">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7l3 3 6-6" stroke="#2B4FA8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Tailored to your business
+        </span>
+        <span class="flex items-center gap-2">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2.5 7l3 3 6-6" stroke="#2B4FA8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Actionable roadmap included
+        </span>
+      </div>
+
+      <a href="https://calendly.com/leadfloauto/30min" target="_blank" rel="noopener"
+         class="reveal reveal-delay-3 btn-primary inline-flex items-center gap-3 px-10 py-4 rounded-xl font-display font-bold text-lg"
+         style="letter-spacing: -0.01em;">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2" y="3" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 8h16M7 2v2M13 2v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Book Your Free Audit Now
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9h12M11 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="glow-line"></div>
+
+  <!-- ══════════════════════════════════
+       LEAD CAPTURE FORM
+  ══════════════════════════════════ -->
+  <section id="contact" class="py-28 px-6" style="background: rgba(247,247,243,0.82);">
+    <div class="max-w-2xl mx-auto">
+
+      <div class="reveal text-center mb-12">
+        <div class="inline-block mb-5 px-4 py-1.5 rounded-full text-xs font-display font-semibold uppercase"
+             style="background: rgba(43,79,168,0.08); border: 1px solid rgba(43,79,168,0.18); color: #2B4FA8; letter-spacing: 0.12em;">
+          Get Started
+        </div>
+        <h2 class="font-display font-bold mb-4"
+            style="font-size: clamp(1.7rem, 3.2vw, 2.3rem); letter-spacing: -0.015em; color: #14224A;">
+          Get My Free Audit Report
+        </h2>
+        <p class="font-body text-base" style="color: rgba(20,34,74,0.55); line-height: 1.7; font-weight: 300;">
+          Tell us a little about your business and we'll send you a personalised AI opportunity report — free.
+        </p>
+      </div>
+
+      <!-- Form card -->
+      <div class="reveal reveal-delay-1 rounded-2xl p-8 md:p-10"
+           style="background: #FFFFFF; border: 1px solid rgba(43,79,168,0.12); box-shadow: 0 8px 40px rgba(43,79,168,0.08), 0 2px 8px rgba(0,0,0,0.04);">
+
+        <div id="form-container">
+          <div class="grid md:grid-cols-2 gap-5 mb-5">
+            <div>
+              <label class="block mb-2 text-sm font-display font-semibold" style="color: rgba(20,34,74,0.7); letter-spacing: -0.01em;">First Name</label>
+              <input id="firstName" type="text" placeholder="Alex"
+                     class="form-input w-full px-4 py-3.5 rounded-xl text-sm font-body" />
+            </div>
+            <div>
+              <label class="block mb-2 text-sm font-display font-semibold" style="color: rgba(20,34,74,0.7); letter-spacing: -0.01em;">Last Name</label>
+              <input id="lastName" type="text" placeholder="Johnson"
+                     class="form-input w-full px-4 py-3.5 rounded-xl text-sm font-body" />
+            </div>
+          </div>
+
+          <div class="mb-5">
+            <label class="block mb-2 text-sm font-display font-semibold" style="color: rgba(20,34,74,0.7); letter-spacing: -0.01em;">Work Email</label>
+            <input id="email" type="email" placeholder="alex@company.com"
+                   class="form-input w-full px-4 py-3.5 rounded-xl text-sm font-body" />
+          </div>
+
+          <div class="mb-8">
+            <label class="block mb-2 text-sm font-display font-semibold" style="color: rgba(20,34,74,0.7); letter-spacing: -0.01em;">What's your biggest operational challenge?</label>
+            <textarea id="challenge" rows="4" placeholder="e.g. Our team spends too many hours on manual data entry and follow-up emails..."
+                      class="form-input w-full px-4 py-3.5 rounded-xl text-sm font-body resize-none"
+                      style="min-height: 110px;"></textarea>
+          </div>
+
+          <div id="form-error" class="hidden mb-4 px-4 py-3 rounded-lg text-sm font-body"
+               style="background: rgba(220,50,50,0.06); border: 1px solid rgba(220,50,50,0.2); color: rgba(180,30,30,0.9);">
+          </div>
+
+          <button id="submit-btn"
+                  onclick="handleFormSubmit()"
+                  class="btn-primary w-full flex items-center justify-center gap-3 px-8 py-4 rounded-xl font-display font-bold text-base cursor-pointer"
+                  style="letter-spacing: -0.01em;">
+            <span id="btn-text">Get My Free Audit Report</span>
+            <svg id="btn-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 9h12M11 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <svg id="btn-spinner" class="hidden animate-spin" width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5" stroke-dasharray="20 24" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <!-- Success state -->
+        <div id="form-success" class="hidden text-center py-8">
+          <div class="success-msg rounded-2xl p-8">
+            <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
+                 style="background: linear-gradient(135deg, #2B4FA8, #3A63C4); box-shadow: 0 4px 24px rgba(43,79,168,0.3);">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M5 14l6 6 12-12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-2xl mb-3" style="letter-spacing: -0.015em; color: #14224A;">You're on the list!</h3>
+            <p class="font-body text-base" style="color: rgba(20,34,74,0.6); line-height: 1.7; font-weight: 300;">
+              We've received your details and will be in touch within 24 hours with your personalised AI audit report.
+            </p>
+            <a href="https://calendly.com/leadfloauto/30min" target="_blank" rel="noopener"
+               class="btn-primary inline-flex items-center gap-2 mt-6 px-7 py-3 rounded-xl font-display font-semibold text-sm">
+              Book your call in the meantime
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Divider -->
+  <div class="glow-line"></div>
+
+  <!-- ══════════════════════════════════
+       FOOTER
+  ══════════════════════════════════ -->
+  <footer class="py-16 px-6" style="background: rgba(238,242,250,0.85);">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="flex flex-col md:flex-row items-center md:items-start justify-between gap-10 mb-12">
+
+        <!-- Brand -->
+        <div class="text-center md:text-left">
+          <p class="font-body text-sm max-w-xs" style="color: rgba(20,34,74,0.45); line-height: 1.7; font-weight: 300;">
+            Helping businesses implement AI that actually works — from first audit to full deployment.
+          </p>
+        </div>
+
+        <!-- Links -->
+        <div class="flex flex-col md:flex-row gap-8 md:gap-16">
+          <div>
+            <div class="text-xs font-display font-bold uppercase mb-4" style="color: rgba(20,34,74,0.35); letter-spacing: 0.12em;">Services</div>
+            <ul class="space-y-2.5 text-sm font-body" style="color: rgba(20,34,74,0.5);">
+              <li><a href="#services" class="hover:text-navy-500 transition-colors duration-200" style="--tw-text-opacity:1;">AI Workflow Automation</a></li>
+              <li><a href="#services" class="hover:text-navy-500 transition-colors duration-200">Business Systems Audit</a></li>
+              <li><a href="#services" class="hover:text-navy-500 transition-colors duration-200">Process Efficiency</a></li>
+              <li><a href="#services" class="hover:text-navy-500 transition-colors duration-200">Custom AI Integration</a></li>
+            </ul>
+          </div>
+          <div>
+            <div class="text-xs font-display font-bold uppercase mb-4" style="color: rgba(20,34,74,0.35); letter-spacing: 0.12em;">Company</div>
+            <ul class="space-y-2.5 text-sm font-body" style="color: rgba(20,34,74,0.5);">
+              <li><a href="#how-it-works" class="hover:text-navy-500 transition-colors duration-200">How It Works</a></li>
+              <li><a href="#contact" class="hover:text-navy-500 transition-colors duration-200">Free Audit</a></li>
+              <li>
+                <a href="https://calendly.com/leadfloauto/30min" target="_blank" rel="noopener"
+                   class="hover:text-navy-500 transition-colors duration-200">Book a Call</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="text-center md:text-right">
+          <p class="text-sm font-body mb-4" style="color: rgba(20,34,74,0.45); font-weight: 300;">Ready to automate?</p>
+          <a href="https://calendly.com/leadfloauto/30min" target="_blank" rel="noopener"
+             class="btn-primary inline-flex items-center gap-2 px-6 py-3 rounded-xl font-display font-semibold text-sm">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1.5" y="2.5" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 6.5h12M5 1.5v2M10 1.5v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            Book Free Audit
+          </a>
+        </div>
+
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="pt-8 flex flex-col md:flex-row items-center justify-between gap-4"
+           style="border-top: 1px solid rgba(43,79,168,0.1);">
+        <p class="text-xs font-body" style="color: rgba(20,34,74,0.3); letter-spacing: 0.02em;">
+          © 2025 LeadFloAuto. All rights reserved.
+        </p>
+        <p class="text-xs font-body" style="color: rgba(20,34,74,0.3);">
+          AI Consulting · Workflow Automation · Business Efficiency
+        </p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ══════════════════════════════════
+       HERO GRID CANVAS
+  ══════════════════════════════════ -->
+  <script>
+    (function() {
+      const canvas = document.getElementById('hero-canvas');
+      const ctx = canvas.getContext('2d');
+      const CELL = 52;
+      const NAVY = [43, 79, 168];
+      let W, H, cols, rows, t = 0;
+      let nodes = [];
+
+      function resize() {
+        W = canvas.width  = canvas.offsetWidth;
+        H = canvas.height = canvas.offsetHeight;
+        cols = Math.ceil(W / CELL) + 2;
+        rows = Math.ceil(H / CELL) + 2;
+        nodes = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            nodes.push({
+              r, c,
+              phase: Math.random() * Math.PI * 2,
+              speed: 0.4 + Math.random() * 0.6,
+            });
+          }
+        }
+      }
+
+      // Two wave sources that drift over time
+      function wave(x, y, time) {
+        const cx1 = W * 0.6 + Math.sin(time * 0.18) * W * 0.12;
+        const cy1 = H * 0.3 + Math.cos(time * 0.14) * H * 0.08;
+        const dist1 = Math.sqrt((x-cx1)**2 + (y-cy1)**2);
+        const ripple1 = Math.sin(dist1 * 0.02 - time * 1.3) * 0.5 + 0.5;
+
+        const cx2 = W * 0.25 + Math.cos(time * 0.12) * W * 0.1;
+        const cy2 = H * 0.7 + Math.sin(time * 0.16) * H * 0.1;
+        const dist2 = Math.sqrt((x-cx2)**2 + (y-cy2)**2);
+        const ripple2 = Math.sin(dist2 * 0.025 - time * 0.9 + 2.1) * 0.5 + 0.5;
+
+        return (ripple1 * 0.6 + ripple2 * 0.4);
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        t += 0.016;
+
+        // Draw grid lines with wave-modulated opacity (dimmed)
+        ctx.save();
+        for (let r = 0; r < rows; r++) {
+          const y = r * CELL;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          const wy = wave(W * 0.5, y, t);
+          ctx.strokeStyle = `rgba(${NAVY[0]},${NAVY[1]},${NAVY[2]},${0.08 + wy * 0.18})`;
+          ctx.lineWidth = 0.5 + wy * 0.9;
+          ctx.stroke();
+        }
+        for (let c = 0; c < cols; c++) {
+          const x = c * CELL;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+          const wx = wave(x, H * 0.5, t);
+          ctx.strokeStyle = `rgba(${NAVY[0]},${NAVY[1]},${NAVY[2]},${0.08 + wx * 0.18})`;
+          ctx.lineWidth = 0.5 + wx * 0.9;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Subtle glowing nodes at wave crests (dimmed)
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = c * CELL, y = r * CELL;
+            const w = wave(x, y, t);
+            if (w > 0.65) {
+              const intensity = (w - 0.65) / 0.35;
+              const radius = intensity * 12;
+              const alpha  = intensity * 0.45;
+              const grad = ctx.createRadialGradient(x, y, 0, x, y, radius * 4);
+              grad.addColorStop(0, `rgba(${NAVY[0]},${NAVY[1]},${NAVY[2]},${alpha * 0.7})`);
+              grad.addColorStop(1, `rgba(${NAVY[0]},${NAVY[1]},${NAVY[2]},0)`);
+              ctx.beginPath();
+              ctx.arc(x, y, radius * 4, 0, Math.PI * 2);
+              ctx.fillStyle = grad;
+              ctx.fill();
+              ctx.beginPath();
+              ctx.arc(x, y, Math.max(radius * 0.4, 1.5), 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(${NAVY[0]},${NAVY[1]},${NAVY[2]},${Math.min(alpha * 1.6, 0.55)})`;
+              ctx.fill();
+            }
+          }
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+      draw();
+    })();
+  </script>
+
+  <!-- ══════════════════════════════════
+       SCRIPTS
+  ══════════════════════════════════ -->
+  <script>
+    // ── Scroll reveal ──────────────────────────────────
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => {
+      revealObserver.observe(el);
+    });
+
+    // ── Nav scroll effect ──────────────────────────────
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('nav');
+      if (window.scrollY > 40) {
+        nav.style.borderBottomColor = 'rgba(43, 79, 168, 0.2)';
+      } else {
+        nav.style.borderBottomColor = 'rgba(43, 79, 168, 0.12)';
+      }
+    }, { passive: true });
+
+    // ── Form submission ────────────────────────────────
+    async function handleFormSubmit() {
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName  = document.getElementById('lastName').value.trim();
+      const email     = document.getElementById('email').value.trim();
+      const challenge = document.getElementById('challenge').value.trim();
+      const errorEl   = document.getElementById('form-error');
+
+      errorEl.classList.add('hidden');
+      if (!firstName || !lastName || !email || !challenge) {
+        errorEl.textContent = 'Please fill in all fields before submitting.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errorEl.textContent = 'Please enter a valid email address.';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const btn     = document.getElementById('submit-btn');
+      const btnText = document.getElementById('btn-text');
+      const arrow   = document.getElementById('btn-arrow');
+      const spinner = document.getElementById('btn-spinner');
+      btn.disabled = true;
+      btn.style.opacity = '0.75';
+      btnText.textContent = 'Sending...';
+      arrow.classList.add('hidden');
+      spinner.classList.remove('hidden');
+
+      const payload = { firstName, lastName, email, challenge, submittedAt: new Date().toISOString() };
+
+      try {
+        await fetch('https://your-n8n-webhook-url.com/webhook/leadflo-audit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          mode: 'no-cors',
+        });
+      } catch (e) {
+        // no-cors: errors are expected; we still show success
+      }
+
+      document.getElementById('form-container').classList.add('hidden');
+      document.getElementById('form-success').classList.remove('hidden');
+    }
+  </script>
+
+</body>
+</html>
